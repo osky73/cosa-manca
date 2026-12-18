@@ -172,11 +172,11 @@ export default function ListScreen({ goto }: { goto: (t: Tab) => void }) {
   const qn = norm(q)
   const visible = useMemo(() => d.items.filter((i) => !i.hidden), [d.items])
 
-  // Blocchi per settore, sempre nello stesso ordine: spostare un prodotto non cambia la sua posizione.
+  // Blocchi per settore (frigo, dispensa...), con i prodotti in ordine alfabetico dentro ogni blocco.
   const blocks = useMemo(() => {
     const m = new Map<string, Item[]>()
     if (ordering) for (const c of categoriesOf(visible)) m.set(c, [])
-    const byOrder = (a: Item, b: Item) => (a.sort ?? 0) - (b.sort ?? 0) || a.name.localeCompare(b.name, 'it')
+    const byOrder = (a: Item, b: Item) => a.name.localeCompare(b.name, 'it', { sensitivity: 'base' })
     for (const i of [...visible].sort(byOrder)) m.set(i.category, [...(m.get(i.category) ?? []), i])
     return [...m.entries()].sort((a, b) => catRank(a[0]) - catRank(b[0]) || a[0].localeCompare(b[0], 'it'))
   }, [visible, ordering])
